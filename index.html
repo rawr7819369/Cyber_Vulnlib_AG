@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VulnLib — A community library portal for hands-on security training. Practice IDOR, SSRF, and JWT attacks in a safe environment." />
+  <title>VulnLib — Security Training Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ================================================================
+       DESIGN SYSTEM — VulnLib Cybersecurity Theme
+       Generated with UI/UX Pro Max skill guidance
+       ================================================================ */
+
+    :root {
+      /* Colors */
+      --color-primary: #00FF41;
+      --color-primary-dim: rgba(0, 255, 65, 0.15);
+      --color-primary-glow: rgba(0, 255, 65, 0.3);
+      --color-accent: #FF3333;
+      --color-accent-dim: rgba(255, 51, 51, 0.15);
+      --color-cyan: #06B6D4;
+      --color-cyan-dim: rgba(6, 182, 212, 0.15);
+      --color-amber: #F59E0B;
+      --color-amber-dim: rgba(245, 158, 11, 0.12);
+
+      --color-bg: #0A0E1A;
+      --color-bg-elevated: #0F1629;
+      --color-surface: #111827;
+      --color-surface-hover: #1A2332;
+      --color-surface-elevated: #1F2937;
+      --color-border: rgba(0, 255, 65, 0.08);
+      --color-border-strong: rgba(0, 255, 65, 0.2);
+      --color-divider: rgba(255, 255, 255, 0.06);
+
+      --color-text: #E5E7EB;
+      --color-text-secondary: #9CA3AF;
+      --color-text-heading: #FFFFFF;
+      --color-text-muted: #6B7280;
+
+      --color-success: #10B981;
+      --color-destructive: #EF4444;
+
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+      /* Spacing (8dp rhythm) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-7: 32px;
+      --space-8: 40px;
+      --space-9: 48px;
+      --space-10: 64px;
+
+      /* Radius */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      /* Shadows */
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--color-border);
+      --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--color-border-strong);
+      --shadow-glow: 0 0 20px rgba(0, 255, 65, 0.1);
+      --shadow-glow-strong: 0 0 30px rgba(0, 255, 65, 0.2);
+
+      /* Transitions */
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Layout */
+      --container-max: 1200px;
+      --nav-height: 64px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    /* Subtle grid background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 65, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 65, 0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Typography ── */
+    h1, h2, h3, h4 {
+      color: var(--color-text-heading);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.125rem; }
+    h4 { font-size: 0.9375rem; }
+    p { color: var(--color-text-secondary); }
+
+    a { color: var(--color-cyan); text-decoration: none; transition: color var(--transition-fast); }
+    a:hover { color: var(--color-primary); }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--color-surface-elevated); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+    /* ================================================================
+       NAVIGATION
+       ================================================================ */
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-6);
+      background: rgba(10, 14, 26, 0.8);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      cursor: pointer;
+    }
+
+    .nav-brand svg { color: var(--color-primary); }
+
+    .nav-brand-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--color-text-heading);
+    }
+
+    .nav-brand-tag {
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 255, 65, 0.15);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+      background: none;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+
+    .nav-link.active {
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+    }
+
+    .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+    }
+
+    .nav-user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary-dim);
+      border: 1.5px solid var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .nav-user-role {
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .role-admin { background: var(--color-accent-dim); color: var(--color-accent); border: 1px solid rgba(255, 51, 51, 0.2); }
+    .role-user { background: var(--color-cyan-dim); color: var(--color-cyan); border: 1px solid rgba(6, 182, 212, 0.2); }
+
+    /* Mobile menu toggle */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      padding: var(--space-2);
+      background: none;
+      border: none;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--color-text-secondary);
+      border-radius: 1px;
+      transition: all var(--transition-fast);
+    }
+
+    /* ================================================================
+       BUTTONS
+       ================================================================ */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .btn svg { width: 16px; height: 16px; }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #0A0E1A;
+      border-color: var(--color-primary);
+    }
+    .btn-primary:hover {
+      background: #33FF66;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-danger {
+      background: var(--color-accent);
+      color: #FFFFFF;
+      border-color: var(--color-accent);
+    }
+    .btn-danger:hover {
+      background: #FF5555;
+      box-shadow: 0 0 20px rgba(255, 51, 51, 0.2);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--color-text);
+      border-color: var(--color-border-strong);
+    }
+    .btn-outline:hover {
+      background: var(--color-surface);
+      border-color: var(--color-text-muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-text-secondary);
+      border: none;
+      padding: var(--space-2);
+    }
+    .btn-ghost:hover {
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+
+    .btn-sm {
+      padding: var(--space-1) var(--space-3);
+      font-size: 0.75rem;
+    }
+
+    .btn-lg {
+      padding: var(--space-3) var(--space-6);
+      font-size: 0.875rem;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* ================================================================
+       FORM INPUTS
+       ================================================================ */
+
+    .form-group { margin-bottom: var(--space-4); }
+
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      transition: all var(--transition-fast);
+      outline: none;
+    }
+
+    .form-input::placeholder { color: var(--color-text-muted); }
+
+    .form-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-dim), var(--shadow-glow);
+    }
+
+    .form-input-mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* ================================================================
+       CARDS
+       ================================================================ */
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-card);
+      transition: all var(--transition-base);
+    }
+
+    .card-hover:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    /* ================================================================
+       BADGES
+       ================================================================ */
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-vuln {
+      background: var(--color-accent-dim);
+      color: var(--color-accent);
+      border: 1px solid rgba(255, 51, 51, 0.2);
+    }
+
+    .badge-safe {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--color-success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .badge-info {
+      background: var(--color-cyan-dim);
+      color: var(--color-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .badge-warn {
+      background: var(--color-amber-dim);
+      color: var(--color-amber);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    /* ================================================================
+       LAYOUT
+       ================================================================ */
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: var(--space-6);
+      position: relative;
+      z-index: 1;
+    }
+
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+    .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: var(--space-2); }
+    .gap-3 { gap: var(--space-3); }
+    .gap-4 { gap: var(--space-4); }
+    .gap-6 { gap: var(--space-6); }
+
+    .mt-2 { margin-top: var(--space-2); }
+    .mt-4 { margin-top: var(--space-4); }
+    .mt-6 { margin-top: var(--space-6); }
+    .mb-2 { margin-bottom: var(--space-2); }
+    .mb-4 { margin-bottom: var(--space-4); }
+    .mb-6 { margin-bottom: var(--space-6); }
+
+    /* ================================================================
+       TABLES
+       ================================================================ */
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+
+    th {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-divider);
+      color: var(--color-text);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: var(--color-surface-hover); }
+
+    /* ================================================================
+       ALERTS
+       ================================================================ */
+
+    .alert {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    .alert-success {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--color-success);
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--color-destructive);
+    }
+
+    .alert-info {
+      background: var(--color-cyan-dim);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      color: var(--color-cyan);
+    }
+
+    .alert-warn {
+      background: var(--color-amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      color: var(--color-amber);
+    }
+
+    /* ================================================================
+       TOAST
+       ================================================================ */
+
+    #toast {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      display: none;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+      animation: slideInToast 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ================================================================
+       HERO SECTION
+       ================================================================ */
+
+    .hero {
+      text-align: center;
+      padding: var(--space-10) 0 var(--space-8);
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      padding: var(--space-1) var(--space-4);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(0, 255, 65, 0.15);
+      margin-bottom: var(--space-5);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-4);
+    }
+
+    .hero h1 .text-gradient {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.0625rem;
+      color: var(--color-text-secondary);
+      max-width: 600px;
+      margin: 0 auto var(--space-6);
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-8);
+      margin-top: var(--space-6);
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      font-family: var(--font-mono);
+    }
+
+    .hero-stat-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: var(--space-1);
+    }
+
+    /* ================================================================
+       SEARCH BAR
+       ================================================================ */
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-6);
+      transition: all var(--transition-fast);
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-dim);
+    }
+
+    .search-bar svg { width: 18px; height: 18px; color: var(--color-text-muted); flex-shrink: 0; }
+
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      padding: var(--space-2) 0;
+    }
+
+    .search-bar input::placeholder { color: var(--color-text-muted); }
+
+    /* ================================================================
+       BOOK CARDS
+       ================================================================ */
+
+    .book-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--color-primary);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .book-card:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .book-card:hover::before { opacity: 1; }
+
+    .book-card h3 {
+      font-size: 1rem;
+      margin-bottom: var(--space-1);
+    }
+
+    .book-card .book-author {
+      font-size: 0.8125rem;
+      color: var(--color-cyan);
+      font-weight: 500;
+      margin-bottom: var(--space-3);
+    }
+
+    .book-card .book-desc {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: var(--space-4);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ================================================================
+       MODAL
+       ================================================================ */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-7);
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      float: right;
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: var(--space-1);
+      transition: color var(--transition-fast);
+    }
+    .modal-close:hover { color: var(--color-text); }
+    .modal-close svg { width: 20px; height: 20px; }
+
+    /* ================================================================
+       STAT CARDS
+       ================================================================ */
+
+    .stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      text-align: center;
+      transition: all var(--transition-base);
+    }
+
+    .stat-card:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .stat-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-3);
+    }
+
+    .stat-card-icon svg { width: 20px; height: 20px; }
+
+    .stat-card-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--color-text-heading);
+      font-family: var(--font-mono);
+    }
+
+    .stat-card-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: var(--space-1);
+    }
+
+    /* ================================================================
+       SECURITY LAB PANELS (attack panels)
+       ================================================================ */
+
+    .lab-panel {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-amber-dim);
+      border-left: 3px solid var(--color-amber);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: var(--space-4);
+    }
+
+    .lab-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    .lab-panel-header:hover { background: rgba(245, 158, 11, 0.04); }
+
+    .lab-panel-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-amber);
+    }
+
+    .lab-panel-title svg { width: 18px; height: 18px; }
+
+    .lab-panel-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-muted);
+      transition: transform var(--transition-fast);
+    }
+
+    .lab-panel.open .lab-panel-chevron { transform: rotate(180deg); }
+
+    .lab-panel-body {
+      padding: 0 var(--space-5) var(--space-5);
+      display: none;
+    }
+
+    .lab-panel.open .lab-panel-body { display: block; }
+
+    .lab-panel-desc {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-4);
+      line-height: 1.6;
+    }
+
+    /* ================================================================
+       URL DISPLAY (mono)
+       ================================================================ */
+
+    .url-display {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--color-bg);
+      color: var(--color-primary);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      margin-bottom: var(--space-3);
+      overflow-x: auto;
+    }
+
+    /* Terminal-style output */
+    .terminal-output {
+      background: #050505;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-primary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 400px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    /* ================================================================
+       SKELETON LOADING
+       ================================================================ */
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-surface-hover) 50%, var(--color-surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius-sm);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-text { height: 14px; margin-bottom: var(--space-2); }
+    .skeleton-text-sm { height: 12px; width: 60%; margin-bottom: var(--space-2); }
+    .skeleton-heading { height: 20px; width: 40%; margin-bottom: var(--space-4); }
+    .skeleton-card { height: 180px; border-radius: var(--radius-md); }
+
+    /* ================================================================
+       TABS
+       ================================================================ */
+
+    .tabs {
+      display: flex;
+      gap: var(--space-1);
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: var(--space-5);
+    }
+
+    .tab {
+      padding: var(--space-3) var(--space-4);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: all var(--transition-fast);
+      margin-bottom: -1px;
+    }
+
+    .tab:hover { color: var(--color-text-secondary); }
+    .tab.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+
+    .tab-content { display: none; animation: fadeIn 0.2s ease; }
+    .tab-content.active { display: block; }
+
+    /* ================================================================
+       LOGIN / AUTH PAGES
+       ================================================================ */
+
+    .auth-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - var(--nav-height) - var(--space-10));
+      padding: var(--space-6) 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-card .card { padding: var(--space-7); }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .auth-header svg {
+      width: 40px;
+      height: 40px;
+      color: var(--color-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .auth-header h2 { margin-bottom: var(--space-2); }
+    .auth-header p { font-size: 0.875rem; }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-5) 0;
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+
+    /* ================================================================
+       SECTION HEADER
+       ================================================================ */
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .section-title svg {
+      width: 22px;
+      height: 22px;
+      color: var(--color-primary);
+    }
+
+    /* ================================================================
+       RESPONSIVE
+       ================================================================ */
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: var(--nav-height);
+        left: 0;
+        right: 0;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-4);
+        gap: var(--space-1);
+        z-index: 99;
+      }
+
+      .hero h1 { font-size: 1.75rem; }
+      .hero-stats { gap: var(--space-5); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-auto { grid-template-columns: 1fr; }
+      .container { padding: var(--space-4); }
+
+      .hero-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-actions .btn span { display: none; }
+      h1 { font-size: 1.5rem; }
+      h2 { font-size: 1.25rem; }
+    }
+
+    /* ================================================================
+       REDUCED MOTION
+       ================================================================ */
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     SVG ICON DEFINITIONS
+     ================================================================ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+  <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol>
+  <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+  </symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="icon-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </symbol>
+  <symbol id="icon-star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </symbol>
+  <symbol id="icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol>
+  <symbol id="icon-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+  </symbol>
+  <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 12 15 18 9"/>
+  </symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+  <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+  </symbol>
+  <symbol id="icon-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+  </symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  </symbol>
+  <symbol id="icon-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+  </symbol>
+  <symbol id="icon-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 3h6"/><path d="M10 3v6.5L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-8.5V3"/>
+  </symbol>
+</svg>
+
+<!-- ================================================================
+     NAVIGATION
+     ================================================================ -->
+<nav class="nav" id="main-nav">
+  <div class="nav-brand" onclick="showPage('home')">
+    <svg width="28" height="28"><use href="#icon-shield"/></svg>
+    <span class="nav-brand-text">VulnLib</span>
+    <span class="nav-brand-tag">Training</span>
+  </div>
+
+  <div class="nav-links" id="nav-links">
+    <button class="nav-link active" onclick="showPage('home')" id="link-home">
+      <svg><use href="#icon-book"/></svg> Catalog
+    </button>
+  </div>
+
+  <div class="nav-actions" id="nav-actions">
+    <div class="nav-user" id="nav-user-info" style="display:none;"></div>
+    <button class="btn btn-primary btn-sm" id="btn-login" onclick="showPage('login')">
+      <svg><use href="#icon-login"/></svg> <span>Sign In</span>
+    </button>
+    <button class="btn btn-outline btn-sm" id="btn-register" onclick="showPage('register')">
+      <span>Register</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="btn-logout" onclick="logout()" style="display:none;" title="Logout">
+      <svg><use href="#icon-logout"/></svg>
+    </button>
+    <button class="nav-toggle" id="nav-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ================================================================
+       HOME / CATALOG PAGE
+       ================================================================ -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <svg width="14" height="14"><use href="#icon-shield"/></svg>
+        Security Training Platform
+      </div>
+      <h1>
+        Learn Security.<br/>
+        <span class="text-gradient">Break Things Safely.</span>
+      </h1>
+      <p class="hero-sub">
+        A deliberately vulnerable library portal for hands-on cybersecurity training.
+        Practice real-world attacks — IDOR, SSRF, JWT forgery — in a safe, isolated environment.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="stat-books">5</div>
+          <div class="hero-stat-label">Books</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="stat-users">4</div>
+          <div class="hero-stat-label">Users</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">3</div>
+          <div class="hero-stat-label">Vuln Vectors</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-bar" id="search-bar">
+      <svg><use href="#icon-search"/></svg>
+      <input type="text" id="search-input" placeholder="Search books by title or author..." oninput="filterBooks()" />
+    </div>
+
+    <div class="grid-auto" id="books-grid"></div>
+  </div>
+
+  <!-- ================================================================
+       LOGIN PAGE
+       ================================================================ -->
+  <div id="page-login" class="page">
+    <div class="auth-page">
+      <div class="auth-card">
+        <div class="card">
+          <div class="auth-header">
+            <svg><use href="#icon-lock"/></svg>
+            <h2>Welcome Back</h2>
+            <p>Sign in to access the training portal</p>
+          </div>
+          <div id="login-msg"></div>
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input class="form-input" type="email" id="login-email" placeholder="you@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-input" type="password" id="login-password" placeholder="Enter your password" />
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" onclick="login()">Sign In</button>
+
+          <p style="text-align:center;margin-top:var(--space-5);font-size:0.8125rem;color:var(--color-text-muted);">
+            Don't have an account? <a href="#" onclick="showPage('register')">Create one</a>
+          </p>
+
+          <div class="auth-divider">Test Credentials</div>
+
+          <div class="alert alert-info" style="margin-bottom:0;">
+            <svg><use href="#icon-key"/></svg>
+            <div>
+              <div style="margin-bottom:4px;"><code>alice@email.com</code> / <code>password123</code> <span class="badge badge-info">user</span></div>
+              <div><code>admin@vulnlib.com</code> / <code>password123</code> <span class="badge badge-vuln">admin</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       REGISTER PAGE
+       ================================================================ -->
+  <div id="page-register" class="page">
+    <div class="auth-page">
+      <div class="auth-card">
+        <div class="card">
+          <div class="auth-header">
+            <svg><use href="#icon-user"/></svg>
+            <h2>Create Account</h2>
+            <p>Join the security training community</p>
+          </div>
+          <div id="register-msg"></div>
+          <div class="form-group">
+            <label class="form-label" for="reg-username">Username</label>
+            <input class="form-input" type="text" id="reg-username" placeholder="Choose a username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input class="form-input" type="email" id="reg-email" placeholder="you@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input class="form-input" type="password" id="reg-password" placeholder="Min 6 characters" />
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" onclick="register()">Create Account</button>
+          <p style="text-align:center;margin-top:var(--space-5);font-size:0.8125rem;color:var(--color-text-muted);">
+            Already have an account? <a href="#" onclick="showPage('login')">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       PROFILE PAGE
+       ================================================================ -->
+  <div id="page-profile" class="page">
+    <div class="section-header">
+      <div class="section-title">
+        <svg><use href="#icon-user"/></svg>
+        <h2>User Profile</h2>
+        <span class="badge badge-vuln">IDOR Vector</span>
+      </div>
+    </div>
+
+    <div class="url-display" id="profile-url"></div>
+
+    <div class="grid-2 mb-6" style="grid-template-columns: 1fr 2fr;">
+      <div class="card" id="profile-sidebar">
+        <div id="profile-content">
+          <div class="skeleton skeleton-heading"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text-sm"></div>
+        </div>
+      </div>
+      <div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchProfileTab('loans')">Borrowed Books</button>
+          <button class="tab" onclick="switchProfileTab('reviews')">My Reviews</button>
+        </div>
+        <div id="tab-loans" class="tab-content active">
+          <div class="url-display" id="loans-url"></div>
+          <div id="loans-content">
+            <div class="skeleton skeleton-card"></div>
+          </div>
+        </div>
+        <div id="tab-reviews" class="tab-content">
+          <div class="url-display" id="reviews-url"></div>
+          <div id="reviews-content">
+            <div class="skeleton skeleton-card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDOR Lab Panel -->
+    <div class="lab-panel" id="idor-lab">
+      <div class="lab-panel-header" onclick="toggleLab('idor-lab')">
+        <div class="lab-panel-title">
+          <svg><use href="#icon-flask"/></svg>
+          Security Lab — IDOR Attack
+        </div>
+        <svg class="lab-panel-chevron"><use href="#icon-chevron-down"/></svg>
+      </div>
+      <div class="lab-panel-body">
+        <p class="lab-panel-desc">
+          This endpoint doesn't verify ownership. Change the User ID parameter to access another user's profile, loans, and reviews — demonstrating an <strong>Insecure Direct Object Reference</strong> vulnerability.
+        </p>
+        <div class="flex items-center gap-3">
+          <input class="form-input form-input-mono" type="number" id="idor-id" placeholder="Try: 1, 2, 3, 4" style="max-width:180px;" />
+          <button class="btn btn-danger btn-sm" onclick="idorAttack()">
+            <svg><use href="#icon-terminal"/></svg> Access User ID
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       SSRF PAGE
+       ================================================================ -->
+  <div id="page-ssrf" class="page">
+    <div class="section-header">
+      <div class="section-title">
+        <svg><use href="#icon-globe"/></svg>
+        <h2>URL Fetcher</h2>
+        <span class="badge badge-vuln">SSRF Vector</span>
+      </div>
+    </div>
+
+    <div class="card mb-6">
+      <p class="mb-4" style="font-size:0.875rem;">
+        This utility fetches content from any URL provided. The server makes the request on your behalf — with no validation on the target address.
+      </p>
+      <div class="flex gap-3" style="flex-wrap:wrap;">
+        <input class="form-input form-input-mono" type="text" id="ssrf-url" placeholder="https://example.com" style="flex:1;min-width:200px;" />
+        <button class="btn btn-primary" onclick="ssrfFetch()">
+          <svg><use href="#icon-terminal"/></svg> Fetch URL
+        </button>
+      </div>
+    </div>
+
+    <div id="ssrf-result"></div>
+
+    <!-- SSRF Lab Panel -->
+    <div class="lab-panel open" id="ssrf-lab">
+      <div class="lab-panel-header" onclick="toggleLab('ssrf-lab')">
+        <div class="lab-panel-title">
+          <svg><use href="#icon-flask"/></svg>
+          Security Lab — SSRF Payloads
+        </div>
+        <svg class="lab-panel-chevron"><use href="#icon-chevron-down"/></svg>
+      </div>
+      <div class="lab-panel-body">
+        <p class="lab-panel-desc">
+          The server fetches any URL you provide, including internal network addresses. Try these payloads to explore what the server can reach:
+        </p>
+        <div class="flex gap-2" style="flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="setSSRF('http://127.0.0.1:3000/api/admin/dashboard')">Internal API</button>
+          <button class="btn btn-outline btn-sm" onclick="setSSRF('http://localhost:3306')">Database Port</button>
+          <button class="btn btn-outline btn-sm" onclick="setSSRF('http://127.0.0.1:3000/api/admin/users')">Admin Users</button>
+          <button class="btn btn-outline btn-sm" onclick="setSSRF('file:///etc/passwd')">File Read</button>
+          <button class="btn btn-outline btn-sm" onclick="setSSRF('http://0.0.0.0:22')">SSH Port</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       ADMIN PAGE
+       ================================================================ -->
+  <div id="page-admin" class="page">
+    <div class="section-header">
+      <div class="section-title">
+        <svg><use href="#icon-settings"/></svg>
+        <h2>Admin Dashboard</h2>
+        <span class="badge badge-vuln">Broken Access Control + JWT</span>
+      </div>
+    </div>
+
+    <div class="grid-3 mb-6" id="admin-stats"></div>
+
+    <div class="card mb-6">
+      <div class="card-header">
+        <div class="card-title">
+          <svg><use href="#icon-users"/></svg>
+          <h3>All Users</h3>
+        </div>
+      </div>
+      <div class="table-wrap" id="admin-users"></div>
+    </div>
+
+    <!-- JWT Lab Panel -->
+    <div class="lab-panel" id="jwt-lab">
+      <div class="lab-panel-header" onclick="toggleLab('jwt-lab')">
+        <div class="lab-panel-title">
+          <svg><use href="#icon-flask"/></svg>
+          Security Lab — JWT Forgery Attack
+        </div>
+        <svg class="lab-panel-chevron"><use href="#icon-chevron-down"/></svg>
+      </div>
+      <div class="lab-panel-body">
+        <p class="lab-panel-desc">
+          Admin routes use <code>jwt.decode()</code> instead of <code>jwt.verify()</code> — the server never checks the JWT signature. Forge a token with <code>"role":"admin"</code> to gain full admin access.
+        </p>
+        <button class="btn btn-outline btn-sm mb-4" onclick="showJWT()">
+          <svg><use href="#icon-key"/></svg> 1. Decode My JWT
+        </button>
+        <div id="jwt-display"></div>
+        <div class="mt-4">
+          <label class="form-label">Paste your forged token:</label>
+          <input class="form-input form-input-mono" type="text" id="forged-token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+          <button class="btn btn-danger btn-sm mt-2" onclick="useForgedToken()">
+            <svg><use href="#icon-terminal"/></svg> 2. Use Forged Token
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Book Detail Modal -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeBookModal()">
+      <svg><use href="#icon-x"/></svg>
+    </button>
+    <div id="book-modal-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+<script>
+  // ── State ──
+  let currentToken = localStorage.getItem('vulnlib_token');
+  let currentUser = JSON.parse(localStorage.getItem('vulnlib_user') || 'null');
+  let allBooks = [];
+
+  // ── Utility ──
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + page);
+    if (el) {
+      el.classList.add('active');
+      el.style.animation = 'none';
+      el.offsetHeight; // trigger reflow
+      el.style.animation = '';
+    }
+
+    // Update active nav link
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const activeLink = document.getElementById('link-' + page);
+    if (activeLink) activeLink.classList.add('active');
+
+    // Close mobile menu
+    document.getElementById('nav-links').classList.remove('open');
+
+    // Load data
+    if (page === 'home') loadBooks();
+    if (page === 'profile') loadProfile(currentUser?.id);
+    if (page === 'admin') loadAdmin();
+  }
+
+  function toast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    t.style.animation = 'none';
+    t.offsetHeight;
+    t.style.animation = '';
+
+    const styles = {
+      success: { bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.3)', color: '#10B981' },
+      error:   { bg: 'rgba(239, 68, 68, 0.15)', border: 'rgba(239, 68, 68, 0.3)', color: '#EF4444' },
+      info:    { bg: 'rgba(6, 182, 212, 0.15)', border: 'rgba(6, 182, 212, 0.3)', color: '#06B6D4' }
+    };
+    const s = styles[type] || styles.success;
+    t.style.background = s.bg;
+    t.style.borderColor = s.border;
+    t.style.color = s.color;
+    t.style.backdropFilter = 'blur(12px)';
+
+    setTimeout(() => t.style.display = 'none', 3500);
+  }
+
+  function toggleMobileMenu() {
+    document.getElementById('nav-links').classList.toggle('open');
+  }
+
+  function toggleLab(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function switchProfileTab(tab) {
+    document.querySelectorAll('#page-profile .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('#page-profile .tab-content').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  // ── Nav Update ──
+  function updateNav() {
+    const loginBtn = document.getElementById('btn-login');
+    const registerBtn = document.getElementById('btn-register');
+    const logoutBtn = document.getElementById('btn-logout');
+    const userInfo = document.getElementById('nav-user-info');
+    const navLinks = document.getElementById('nav-links');
+
+    loginBtn.style.display = currentUser ? 'none' : '';
+    registerBtn.style.display = currentUser ? 'none' : '';
+    logoutBtn.style.display = currentUser ? '' : 'none';
+
+    if (currentUser) {
+      const initials = currentUser.username.substring(0, 2).toUpperCase();
+      const roleClass = currentUser.role === 'admin' ? 'role-admin' : 'role-user';
+      userInfo.style.display = 'flex';
+      userInfo.innerHTML = `
+        <div class="nav-user-avatar">${initials}</div>
+        <div>
+          <div style="font-weight:600;color:var(--color-text);font-size:0.8125rem;">${currentUser.username}</div>
+          <span class="nav-user-role ${roleClass}">${currentUser.role}</span>
+        </div>
+      `;
+
+      navLinks.innerHTML = `
+        <button class="nav-link active" onclick="showPage('home')" id="link-home">
+          <svg><use href="#icon-book"/></svg> Catalog
+        </button>
+        <button class="nav-link" onclick="showPage('profile')" id="link-profile">
+          <svg><use href="#icon-user"/></svg> Profile
+        </button>
+        <button class="nav-link" onclick="showPage('ssrf')" id="link-ssrf">
+          <svg><use href="#icon-globe"/></svg> URL Fetcher
+        </button>
+        <button class="nav-link" onclick="showPage('admin')" id="link-admin">
+          <svg><use href="#icon-settings"/></svg> Admin
+        </button>
+      `;
+    } else {
+      userInfo.style.display = 'none';
+      userInfo.innerHTML = '';
+      navLinks.innerHTML = `
+        <button class="nav-link active" onclick="showPage('home')" id="link-home">
+          <svg><use href="#icon-book"/></svg> Catalog
+        </button>
+      `;
+    }
+  }
+
+  // ── Auth ──
+  async function login() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return toast('Please fill in all fields', 'error');
+
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      currentToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem('vulnlib_token', currentToken);
+      localStorage.setItem('vulnlib_user', JSON.stringify(currentUser));
+      updateNav();
+      showPage('home');
+      toast(`Welcome back, ${currentUser.username}!`);
+    } else {
+      document.getElementById('login-msg').innerHTML = `
+        <div class="alert alert-error">
+          <svg><use href="#icon-alert"/></svg>
+          <span>${data.error}</span>
+        </div>
+      `;
+    }
+  }
+
+  async function register() {
+    const username = document.getElementById('reg-username').value;
+    const email = document.getElementById('reg-email').value;
+    const password = document.getElementById('reg-password').value;
+    if (!username || !email || !password) return toast('Please fill in all fields', 'error');
+
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('register-msg').innerHTML = `
+        <div class="alert alert-success">
+          <svg><use href="#icon-check"/></svg>
+          <span>Account created! Please sign in.</span>
+        </div>
+      `;
+    } else {
+      document.getElementById('register-msg').innerHTML = `
+        <div class="alert alert-error">
+          <svg><use href="#icon-alert"/></svg>
+          <span>${data.error}</span>
+        </div>
+      `;
+    }
+  }
+
+  function logout() {
+    currentToken = null;
+    currentUser = null;
+    localStorage.removeItem('vulnlib_token');
+    localStorage.removeItem('vulnlib_user');
+    updateNav();
+    showPage('home');
+    toast('Logged out successfully');
+  }
+
+  // ── Books ──
+  async function loadBooks() {
+    try {
+      const res = await fetch('/api/books');
+      allBooks = await res.json();
+      renderBooks(allBooks);
+    } catch (err) {
+      document.getElementById('books-grid').innerHTML = `
+        <div class="alert alert-error" style="grid-column:1/-1;">
+          <svg><use href="#icon-alert"/></svg>
+          <span>Failed to load books. Make sure the server is running.</span>
+        </div>
+      `;
+    }
+  }
+
+  function renderBooks(books) {
+    document.getElementById('books-grid').innerHTML = books.map(b => `
+      <div class="book-card" onclick="openBookModal(${b.id})">
+        <h3>${escapeHtml(b.title)}</h3>
+        <div class="book-author">${escapeHtml(b.author)}</div>
+        <div class="book-desc">${escapeHtml(b.description)}</div>
+        <div class="book-card-footer">
+          <span class="badge ${b.available ? 'badge-safe' : 'badge-warn'}">
+            ${b.available ? 'Available' : 'Borrowed'}
+          </span>
+          <button class="btn btn-ghost btn-sm" style="color:var(--color-cyan);">View Details</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterBooks() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const filtered = allBooks.filter(b =>
+      b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+    );
+    renderBooks(filtered);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ── Book Modal ──
+  function openBookModal(bookId) {
+    const book = allBooks.find(b => b.id === bookId);
+    if (!book) return;
+    const content = document.getElementById('book-modal-content');
+    content.innerHTML = `
+      <h2 style="margin-bottom:var(--space-2);">${escapeHtml(book.title)}</h2>
+      <p style="color:var(--color-cyan);font-weight:500;margin-bottom:var(--space-4);">${escapeHtml(book.author)}</p>
+      <p style="line-height:1.7;margin-bottom:var(--space-5);">${escapeHtml(book.description)}</p>
+      <div class="flex items-center gap-3 mb-6">
+        <span class="badge ${book.available ? 'badge-safe' : 'badge-warn'}">
+          ${book.available ? 'Available' : 'Borrowed'}
+        </span>
+      </div>
+      ${currentUser ? `
+        <div style="border-top:1px solid var(--color-border);padding-top:var(--space-5);">
+          <h4 style="margin-bottom:var(--space-4);">
+            <span style="display:flex;align-items:center;gap:var(--space-2);">
+              <svg width="16" height="16"><use href="#icon-star-empty"/></svg>
+              Write a Review
+            </span>
+          </h4>
+          <div class="form-group">
+            <label class="form-label">Rating</label>
+            <select class="form-input" id="modal-rating" style="max-width:120px;">
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Review</label>
+            <textarea class="form-input" id="modal-review" placeholder="Share your thoughts..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="submitReview(${book.id})">Submit Review</button>
+        </div>
+      ` : `
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <svg><use href="#icon-lock"/></svg>
+          <span>Sign in to write a review.</span>
+        </div>
+      `}
+    `;
+    document.getElementById('book-modal').classList.add('active');
+  }
+
+  function closeBookModal() {
+    document.getElementById('book-modal').classList.remove('active');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('book-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeBookModal();
+  });
+
+  async function submitReview(bookId) {
+    const rating = document.getElementById('modal-rating').value;
+    const content = document.getElementById('modal-review').value;
+    if (!content) return toast('Please write a review', 'error');
+
+    const res = await fetch(`/api/books/${bookId}/review`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${currentToken}`
+      },
+      body: JSON.stringify({ rating: parseInt(rating), content })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      toast('Review submitted!');
+      closeBookModal();
+    } else {
+      toast(data.error || 'Failed to submit review', 'error');
+    }
+  }
+
+  // ── Profile / IDOR ──
+  async function loadProfile(userId) {
+    if (!userId || !currentToken) return;
+
+    document.getElementById('profile-url').textContent = `GET /api/profile/${userId}`;
+    document.getElementById('loans-url').textContent = `GET /api/loans/${userId}`;
+    document.getElementById('reviews-url').textContent = `GET /api/reviews/${userId}`;
+
+    const headers = { 'Authorization': `Bearer ${currentToken}` };
+
+    // Load profile
+    try {
+      const profileRes = await fetch(`/api/profile/${userId}`, { headers });
+      const profile = await profileRes.json();
+      if (profileRes.ok) {
+        const roleClass = profile.role === 'admin' ? 'role-admin' : 'role-user';
+        document.getElementById('profile-content').innerHTML = `
+          <div style="text-align:center;margin-bottom:var(--space-5);">
+            <div class="nav-user-avatar" style="width:56px;height:56px;font-size:1.25rem;margin:0 auto var(--space-3);">
+              ${profile.username.substring(0, 2).toUpperCase()}
+            </div>
+            <h3>${escapeHtml(profile.username)}</h3>
+            <span class="nav-user-role ${roleClass}" style="margin-top:var(--space-2);display:inline-block;">${profile.role}</span>
+          </div>
+          <div style="font-size:0.8125rem;">
+            <div style="padding:var(--space-3) 0;border-top:1px solid var(--color-divider);">
+              <span style="color:var(--color-text-muted);">Email</span>
+              <div style="color:var(--color-text);margin-top:2px;">${escapeHtml(profile.email)}</div>
+            </div>
+            <div style="padding:var(--space-3) 0;border-top:1px solid var(--color-divider);">
+              <span style="color:var(--color-text-muted);">Bio</span>
+              <div style="color:var(--color-text);margin-top:2px;">${escapeHtml(profile.bio) || 'No bio set'}</div>
+            </div>
+            <div style="padding:var(--space-3) 0;border-top:1px solid var(--color-divider);">
+              <span style="color:var(--color-text-muted);">Joined</span>
+              <div style="color:var(--color-text);margin-top:2px;">${new Date(profile.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        document.getElementById('profile-content').innerHTML = `<div class="alert alert-error"><svg><use href="#icon-alert"/></svg><span>${profile.error}</span></div>`;
+      }
+    } catch (err) {
+      document.getElementById('profile-content').innerHTML = `<div class="alert alert-error"><svg><use href="#icon-alert"/></svg><span>Failed to load profile</span></div>`;
+    }
+
+    // Load loans
+    try {
+      const loansRes = await fetch(`/api/loans/${userId}`, { headers });
+      const loans = await loansRes.json();
+      if (loansRes.ok && loans.length) {
+        document.getElementById('loans-content').innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Book</th><th>Author</th><th>Borrowed</th><th>Returned</th></tr></thead>
+              <tbody>
+                ${loans.map(l => `<tr>
+                  <td style="font-weight:500;">${escapeHtml(l.title)}</td>
+                  <td style="color:var(--color-cyan);">${escapeHtml(l.author)}</td>
+                  <td>${new Date(l.borrowed_at).toLocaleDateString()}</td>
+                  <td>${l.returned_at ? new Date(l.returned_at).toLocaleDateString() : '<span class="badge badge-warn">Active</span>'}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        document.getElementById('loans-content').innerHTML = '<p style="color:var(--color-text-muted);font-size:0.8125rem;">No loans found.</p>';
+      }
+    } catch (err) {
+      document.getElementById('loans-content').innerHTML = '<p style="color:var(--color-text-muted);font-size:0.8125rem;">Failed to load loans.</p>';
+    }
+
+    // Load reviews
+    try {
+      const reviewsRes = await fetch(`/api/reviews/${userId}`, { headers });
+      const reviews = await reviewsRes.json();
+      if (reviewsRes.ok && reviews.length) {
+        document.getElementById('reviews-content').innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Book</th><th>Rating</th><th>Review</th></tr></thead>
+              <tbody>
+                ${reviews.map(r => `<tr>
+                  <td style="font-weight:500;">${escapeHtml(r.title)}</td>
+                  <td style="color:var(--color-amber);">${'<svg width="14" height="14" style="vertical-align:-2px;color:var(--color-amber);"><use href="#icon-star"/></svg>'.repeat(r.rating)}</td>
+                  <td>${escapeHtml(r.content)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        document.getElementById('reviews-content').innerHTML = '<p style="color:var(--color-text-muted);font-size:0.8125rem;">No reviews yet.</p>';
+      }
+    } catch (err) {
+      document.getElementById('reviews-content').innerHTML = '<p style="color:var(--color-text-muted);font-size:0.8125rem;">Failed to load reviews.</p>';
+    }
+  }
+
+  async function idorAttack() {
+    const targetId = document.getElementById('idor-id').value;
+    if (!targetId) return toast('Enter a user ID', 'error');
+    toast(`Accessing User ID ${targetId}...`, 'info');
+    await loadProfile(targetId);
+  }
+
+  // ── SSRF ──
+  function setSSRF(url) {
+    document.getElementById('ssrf-url').value = url;
+  }
+
+  async function ssrfFetch() {
+    const url = document.getElementById('ssrf-url').value;
+    if (!url) return toast('Enter a URL', 'error');
+
+    document.getElementById('ssrf-result').innerHTML = `
+      <div class="card">
+        <div class="skeleton skeleton-heading"></div>
+        <div class="skeleton" style="height:120px;"></div>
+      </div>
+    `;
+
+    try {
+      const res = await fetch(`/api/fetch?url=${encodeURIComponent(url)}`, {
+        headers: { 'Authorization': `Bearer ${currentToken}` }
+      });
+      const data = await res.json();
+      document.getElementById('ssrf-result').innerHTML = `
+        <div class="card" style="border-left:3px solid var(--color-accent);">
+          <div class="card-header">
+            <div class="card-title">
+              <svg><use href="#icon-globe"/></svg>
+              <h3 style="font-size:0.875rem;">Response</h3>
+            </div>
+            <span class="badge ${data.status >= 200 && data.status < 300 ? 'badge-safe' : 'badge-warn'}">${data.status || 'Error'}</span>
+          </div>
+          <div class="url-display" style="margin-bottom:var(--space-4);">${escapeHtml(data.url)}</div>
+          <div class="terminal-output">${escapeHtml(data.body || data.error || 'No response body')}</div>
+        </div>
+      `;
+    } catch (err) {
+      document.getElementById('ssrf-result').innerHTML = `
+        <div class="alert alert-error">
+          <svg><use href="#icon-alert"/></svg>
+          <span>Request failed: ${err.message}</span>
+        </div>
+      `;
+    }
+  }
+
+  // ── Admin ──
+  async function loadAdmin() {
+    const headers = { 'Authorization': `Bearer ${currentToken}` };
+
+    // Dashboard stats
+    try {
+      const dashRes = await fetch('/api/admin/dashboard', { headers });
+      const dash = await dashRes.json();
+      if (dashRes.ok) {
+        document.getElementById('admin-stats').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:var(--color-primary-dim);">
+              <svg style="color:var(--color-primary);"><use href="#icon-users"/></svg>
+            </div>
+            <div class="stat-card-value">${dash.totalUsers}</div>
+            <div class="stat-card-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:var(--color-cyan-dim);">
+              <svg style="color:var(--color-cyan);"><use href="#icon-book"/></svg>
+            </div>
+            <div class="stat-card-value">${dash.totalBooks}</div>
+            <div class="stat-card-label">Total Books</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:var(--color-amber-dim);">
+              <svg style="color:var(--color-amber);"><use href="#icon-book-open"/></svg>
+            </div>
+            <div class="stat-card-value">${dash.activeLoans}</div>
+            <div class="stat-card-label">Active Loans</div>
+          </div>
+        `;
+      } else {
+        document.getElementById('admin-stats').innerHTML = `
+          <div class="alert alert-error" style="grid-column:1/-1;">
+            <svg><use href="#icon-lock"/></svg>
+            <span>${dash.error} — Use the JWT Security Lab below to forge admin access.</span>
+          </div>
+        `;
+      }
+    } catch (err) {
+      document.getElementById('admin-stats').innerHTML = `
+        <div class="alert alert-error" style="grid-column:1/-1;">
+          <svg><use href="#icon-alert"/></svg>
+          <span>Failed to load dashboard.</span>
+        </div>
+      `;
+    }
+
+    // Users list
+    try {
+      const usersRes = await fetch('/api/admin/users', { headers });
+      const users = await usersRes.json();
+      if (usersRes.ok) {
+        document.getElementById('admin-users').innerHTML = `
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr>
+            </thead>
+            <tbody>
+              ${users.map(u => `<tr>
+                <td><code>${u.id}</code></td>
+                <td style="font-weight:500;">${escapeHtml(u.username)}</td>
+                <td style="color:var(--color-text-secondary);">${escapeHtml(u.email)}</td>
+                <td><span class="nav-user-role ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role}</span></td>
+                <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                <td>
+                  <button class="btn btn-ghost btn-sm" style="color:var(--color-destructive);" onclick="deleteUser(${u.id})" title="Delete user">
+                    <svg><use href="#icon-trash"/></svg>
+                  </button>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        document.getElementById('admin-users').innerHTML = `
+          <div style="padding:var(--space-6);text-align:center;">
+            <svg width="40" height="40" style="color:var(--color-text-muted);margin-bottom:var(--space-3);"><use href="#icon-lock"/></svg>
+            <p style="color:var(--color-text-muted);font-size:0.875rem;">${Array.isArray(users) ? '' : users.error || 'Access denied'}</p>
+          </div>
+        `;
+      }
+    } catch (err) {
+      document.getElementById('admin-users').innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted);">Failed to load users.</p>';
+    }
+  }
+
+  async function deleteUser(id) {
+    if (!confirm('Delete this user?')) return;
+    const res = await fetch(`/api/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${currentToken}` }
+    });
+    const data = await res.json();
+    toast(data.message || data.error, res.ok ? 'success' : 'error');
+    if (res.ok) loadAdmin();
+  }
+
+  // ── JWT Panel ──
+  function showJWT() {
+    if (!currentToken) return toast('Login first', 'error');
+    const parts = currentToken.split('.');
+    const header = JSON.parse(atob(parts[0]));
+    const payload = JSON.parse(atob(parts[1]));
+
+    document.getElementById('jwt-display').innerHTML = `
+      <div class="card" style="background:var(--color-bg);margin-top:var(--space-3);">
+        <h4 style="margin-bottom:var(--space-3);display:flex;align-items:center;gap:var(--space-2);">
+          <svg width="16" height="16" style="color:var(--color-cyan);"><use href="#icon-key"/></svg>
+          JWT Payload
+        </h4>
+        <div class="terminal-output" style="margin-bottom:var(--space-4);">${JSON.stringify(payload, null, 2)}</div>
+        <div class="alert alert-warn" style="margin-bottom:var(--space-3);">
+          <svg><use href="#icon-alert"/></svg>
+          <div>
+            <strong>Attack vector:</strong> Change <code>"role":"user"</code> to <code>"role":"admin"</code>,
+            re-encode the payload with Base64, and rebuild the token. The server uses <code>jwt.decode()</code>
+            on admin routes — it won't verify the signature.
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--color-text-muted);margin-bottom:var(--space-2);">Forge a token via CLI:</p>
+        <div class="terminal-output" style="color:var(--color-cyan);font-size:0.7rem;">node -e "const j=require('jsonwebtoken');console.log(j.sign({id:${payload.id},username:'${payload.username}',email:'${payload.email}',role:'admin'},'wrongsecret'))"</div>
+      </div>
+    `;
+  }
+
+  async function useForgedToken() {
+    const forged = document.getElementById('forged-token').value;
+    if (!forged) return toast('Paste a forged token first', 'error');
+
+    const res = await fetch('/api/admin/users', {
+      headers: { 'Authorization': `Bearer ${forged}` }
+    });
+    const data = await res.json();
+    if (res.ok) {
+      toast('JWT attack succeeded! Admin access with forged token.', 'success');
+      document.getElementById('admin-users').innerHTML = `
+        <div class="alert alert-error" style="margin:var(--space-4);">
+          <svg><use href="#icon-alert"/></svg>
+          <span>Admin data accessed using a <strong>forged JWT</strong> token with role: admin</span>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th></tr></thead>
+          <tbody>
+            ${data.map(u => `<tr>
+              <td><code>${u.id}</code></td>
+              <td style="font-weight:500;">${escapeHtml(u.username)}</td>
+              <td>${escapeHtml(u.email)}</td>
+              <td><span class="nav-user-role ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    } else {
+      toast(`Attack failed: ${data.error}`, 'error');
+    }
+  }
+
+  // ── Init ──
+  updateNav();
+  loadBooks();
+
+  // Keyboard: Escape closes modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeBookModal();
+  });
+</script>
+</body>
+</html>
